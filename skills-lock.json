@@ -1,11 +1,19 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
+    "react-coding-style": {
+      "source": "LegendApp/legend-skills",
+      "commit": "ae2899de0f3ae2f8e6242a644558c4547afcf0f0",
+      "sourceType": "github",
+      "skillPath": "react-coding-style/SKILL.md",
+      "computedHash": "bcdcda6fa9d8c1defc3f51073db7fc71f886b7b752448b619ce58bc9c1e2b2f1"
+    },
     "simplify": {
       "source": "LegendApp/legend-skills",
+      "commit": "ae2899de0f3ae2f8e6242a644558c4547afcf0f0",
       "sourceType": "github",
       "skillPath": "simplify/SKILL.md",
-      "computedHash": "883ab840cba99765debbf83a4d1d15915a00512971bb9ccae03d34191da00f4c"
+      "computedHash": "63fd48d9841de266acdbae297f040193c13ea1e20669c04c2f92c99dc1c2256e"
     }
   }
 }
