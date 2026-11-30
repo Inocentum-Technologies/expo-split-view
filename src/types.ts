@@ -239,6 +239,25 @@ export interface SplitViewPlaceholderProps {
      * Style override for the placeholder text.
      */
     placeholderTextStyle?: StyleProp<TextStyle>;
+    /**
+     * Extra native-stack screen options for the placeholder shown in the right pane
+     * on tablets, like `stackScreenOptions` on `<SplitView>`. They are merged over the
+     * built-in options, so values you pass take precedence (`headerTitle`,
+     * `headerStyle`, `headerRight`, …).
+     *
+     * Only applies to the tablet placeholder; the phone master-list screen is left
+     * untouched.
+     */
+    placeholderStackOptions?: NativeStackNavigationOptions;
+    /**
+     * Hide the stack header above the placeholder in the right pane on tablets.
+     * Defaults to `false`.
+     *
+     * Shorthand for `placeholderStackOptions={{ headerShown: false }}`; when both
+     * are set, `placeholderStackOptions` wins. The phone master-list header is left
+     * untouched so back navigation stays available.
+     */
+    hidePlaceholderHeader?: boolean;
 }
 
 export interface UseDetailScreenBackOptions {

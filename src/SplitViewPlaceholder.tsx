@@ -26,6 +26,8 @@ export function SplitViewPlaceholder({
     placeholder,
     placeholderContainerStyle,
     placeholderTextStyle,
+    placeholderStackOptions,
+    hidePlaceholderHeader = false,
 }: SplitViewPlaceholderProps) {
     const theme = useTheme();
     // The breakpoint is configured once, on the parent <SplitView>.
@@ -60,6 +62,15 @@ export function SplitViewPlaceholder({
         };
     }, [showCustomBack, onBack]);
 
+    const tabletOptions = useMemo<NativeStackNavigationOptions>(() => {
+        if (!hidePlaceholderHeader && !placeholderStackOptions) return TABLET_OPTIONS;
+        return {
+            ...TABLET_OPTIONS,
+            ...(hidePlaceholderHeader ? { headerShown: false } : undefined),
+            ...placeholderStackOptions,
+        };
+    }, [hidePlaceholderHeader, placeholderStackOptions]);
+
     // If phone, render the Master List inside the full-screen stack
     if (!isTablet) {
         return (
@@ -73,7 +84,7 @@ export function SplitViewPlaceholder({
     // If tablet, render custom placeholder if passed, else default placeholder view
     return (
         <>
-            <Stack.Screen options={TABLET_OPTIONS} />
+            <Stack.Screen options={tabletOptions} />
             {placeholder ?? (
                 <View
                     style={[

@@ -185,6 +185,23 @@ import { SplitViewPlaceholder } from 'expo-split-view';
 | `placeholderText` | `string` | `'Select an item from the left pane'` | Text displayed in default tablet placeholder. |
 | `placeholderContainerStyle` | `StyleProp<ViewStyle>` | `undefined` | Style for the tablet placeholder container. |
 | `placeholderTextStyle` | `StyleProp<TextStyle>` | `undefined` | Style for the tablet placeholder text. |
+| `placeholderStackOptions` | `NativeStackNavigationOptions` | `undefined` | Extra native-stack options for the tablet placeholder screen, like `stackScreenOptions` on `<SplitView>`. |
+| `hidePlaceholderHeader` | `boolean` | `false` | Hide the stack header above the placeholder in the right pane on tablets. |
+
+```tsx
+<SplitView.Placeholder
+  masterList={<MasterList />}
+  placeholderStackOptions={{
+    headerTitle: 'Employees',
+    headerStyle: { backgroundColor: '#F9FAFB' },
+    headerTintColor: '#4F46E5',
+  }}
+/>
+```
+
+`placeholderStackOptions` configures the native-stack screen the placeholder renders in the right pane on tablets. Passed values take precedence over the built-in ones (`headerBackVisible`, and the tablet back button suppression), so `headerTitle`, `headerStyle`, `headerRight`, and friends work as usual. It does not affect the phone master-list screen.
+
+`hidePlaceholderHeader` is a shorthand for `placeholderStackOptions={{ headerShown: false }}` and has the same tablet-only scope. If both props are set, `placeholderStackOptions` wins.
 
 ::: info Tablet breakpoint
 `<SplitView.Placeholder>` no longer takes a `tabletBreakpoint` prop. It uses the `tabletBreakpoint` of the parent `<SplitView>` (default `768`).
