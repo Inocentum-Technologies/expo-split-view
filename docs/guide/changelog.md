@@ -2,6 +2,16 @@
 
 All notable changes to `expo-split-view`, newest first. Releases are published on [npm](https://www.npmjs.com/package/expo-split-view).
 
+## Unreleased
+
+### 🚀 What's New
+
+#### 🗂️ Placeholder screen options
+- `<SplitView.Placeholder>` now accepts `placeholderStackOptions` (`NativeStackNavigationOptions`) to configure the native-stack screen it renders in the right pane on tablets, the placeholder counterpart of `stackScreenOptions` on `<SplitView>`. Your values are merged over the built-in ones, so `headerTitle`, `headerStyle`, `headerRight`, and friends take precedence.
+- New `hidePlaceholderHeader` prop (`false` by default) hides the header above the placeholder. It is shorthand for `placeholderStackOptions={{ headerShown: false }}`; when both are set, `placeholderStackOptions` wins.
+- Both props are scoped to the tablet placeholder. The phone master-list screen is left untouched, so its layout and back navigation do not change.
+- See the [API reference](/api/reference#splitview-placeholder).
+
 ## 0.0.5-rc.1
 
 ### 🚀 What's New

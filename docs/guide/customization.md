@@ -87,6 +87,30 @@ const styles = StyleSheet.create({
 });
 ```
 
+## Placeholder Screen Options
+
+`<SplitView.Placeholder>` renders a native-stack screen for the placeholder in the right pane on tablets. Configure it with `placeholderStackOptions`, the placeholder counterpart of `stackScreenOptions` on `<SplitView>`. Your options are merged over the built-in ones:
+
+```tsx
+<SplitView.Placeholder
+  masterList={<MasterList />}
+  placeholderStackOptions={{
+    headerTitle: 'Employees',
+    headerStyle: { backgroundColor: '#F9FAFB' },
+    headerTintColor: '#4F46E5',
+    headerRight: () => <SettingsButton />,
+  }}
+/>
+```
+
+To remove the header above the placeholder in the right pane on tablets, pass `hidePlaceholderHeader`. It is shorthand for `placeholderStackOptions={{ headerShown: false }}`:
+
+```tsx
+<SplitView.Placeholder masterList={<MasterList />} hidePlaceholderHeader />
+```
+
+Both props are scoped to the tablet placeholder; the phone master-list screen is left untouched, so its header and back navigation do not change. If both are set, `placeholderStackOptions` wins.
+
 ## Custom Header Back Icon
 
 Provide a custom icon renderer to `renderBackIcon` in `useDetailScreenBack` (or in `backOptions`):
