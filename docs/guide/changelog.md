@@ -2,7 +2,7 @@
 
 All notable changes to `expo-split-view`, newest first. Releases are published on [npm](https://www.npmjs.com/package/expo-split-view).
 
-## Unreleased
+## 0.0.6-rc.1
 
 ### 🚀 What's New
 
@@ -10,7 +10,15 @@ All notable changes to `expo-split-view`, newest first. Releases are published o
 - `<SplitView.Placeholder>` now accepts `placeholderStackOptions` (`NativeStackNavigationOptions`) to configure the native-stack screen it renders in the right pane on tablets, the placeholder counterpart of `stackScreenOptions` on `<SplitView>`. Your values are merged over the built-in ones, so `headerTitle`, `headerStyle`, `headerRight`, and friends take precedence.
 - New `hidePlaceholderHeader` prop (`false` by default) hides the header above the placeholder. It is shorthand for `placeholderStackOptions={{ headerShown: false }}`; when both are set, `placeholderStackOptions` wins.
 - Both props are scoped to the tablet placeholder. The phone master-list screen is left untouched, so its layout and back navigation do not change.
-- See the [API reference](/api/reference#splitview-placeholder).
+- See the [API reference](/api/reference#splitview-placeholder) and [Placeholder Screen Options](/guide/customization#placeholder-screen-options).
+
+#### 🤖 AI agent integration skill
+- A new `expo-split-view-integration` skill ships in `skills/` (and in the npm tarball), so an AI agent can add the module to an existing Expo Router app: version preflight, the supported routing shapes, the core four-file contract, the rules that break layouts, and a symptom-to-fix troubleshooting guide.
+- Install it with `npx skills add Inocentum-Technologies/expo-split-view --skill expo-split-view-integration`, adding `--global` to make it available to every project. See the [README](https://github.com/Inocentum-Technologies/expo-split-view#ai-agent-skill).
+
+### 📖 Documentation
+
+- Documented `placeholderStackOptions` and `hidePlaceholderHeader` in the [API reference](/api/reference#splitview-placeholder) and the [customization guide](/guide/customization#placeholder-screen-options), and the AI agent skill in the README.
 
 ## 0.0.5-rc.1
 
