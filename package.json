@@ -8,6 +8,7 @@
   "files": [
     "index.ts",
     "src",
+    "skills",
     "app.plugin.js",
     "expo-module.config.json"
   ],
