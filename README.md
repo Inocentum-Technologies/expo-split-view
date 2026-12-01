@@ -66,6 +66,22 @@ Full API reference, guides, and examples are available at:
 
 Runnable demo apps live in [`example-split-view-root`](./example-split-view-root) and [`example-split-view-nested`](./example-split-view-nested).
 
+### AI agent skill
+
+An integration skill ships in [`skills/expo-split-view-integration`](./skills/expo-split-view-integration). It walks an AI agent through adding the module to an existing Expo Router app: version preflight, the three supported routing shapes, the core four-file contract, the rules that break layouts, and a symptom-to-fix troubleshooting guide.
+
+Install it with the [Agent Skills CLI](https://github.com/vercel-labs/skills):
+
+```bash
+# Project-level: installs into ./.agents/skills
+npx skills add Inocentum-Technologies/expo-split-view --skill expo-split-view-integration
+
+# Global: available to every project on your machine
+npx skills add Inocentum-Technologies/expo-split-view --skill expo-split-view-integration --global
+```
+
+Add `--agent '*'` to link the skill into every supported agent, or `--agent claude-code` (and similar) to target one. Skills are instructions an agent follows with full permissions, so review the content before trusting it.
+
 ### License
 
 MIT © [Inocentum Technologies](https://github.com/Inocentum-Technologies)

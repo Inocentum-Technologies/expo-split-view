@@ -1,0 +1,4 @@
+interface:
+  display_name: "Expo Split View Integration"
+  short_description: "Add an adaptive master-detail split view to an Expo Router app"
+  default_prompt: "Use $expo-split-view-integration to add expo-split-view master-detail navigation to this Expo Router project."
