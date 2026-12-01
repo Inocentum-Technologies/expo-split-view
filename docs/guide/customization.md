@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
 />
 ```
 
-To remove the header above the placeholder in the right pane on tablets, pass `hidePlaceholderHeader`. It is shorthand for `placeholderStackOptions={{ headerShown: false }}`:
+To remove the header above the placeholder in the right pane on tablets, pass `hidePlaceholderHeader`. It is shorthand for <span v-pre>`placeholderStackOptions={{ headerShown: false }}`</span>:
 
 ```tsx
 <SplitView.Placeholder masterList={<MasterList />} hidePlaceholderHeader />
