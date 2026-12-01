@@ -201,7 +201,7 @@ import { SplitViewPlaceholder } from 'expo-split-view';
 
 `placeholderStackOptions` configures the native-stack screen the placeholder renders in the right pane on tablets. Passed values take precedence over the built-in ones (`headerBackVisible`, and the tablet back button suppression), so `headerTitle`, `headerStyle`, `headerRight`, and friends work as usual. It does not affect the phone master-list screen.
 
-`hidePlaceholderHeader` is a shorthand for `placeholderStackOptions={{ headerShown: false }}` and has the same tablet-only scope. If both props are set, `placeholderStackOptions` wins.
+`hidePlaceholderHeader` is a shorthand for <span v-pre>`placeholderStackOptions={{ headerShown: false }}`</span> and has the same tablet-only scope. If both props are set, `placeholderStackOptions` wins.
 
 ::: info Tablet breakpoint
 `<SplitView.Placeholder>` no longer takes a `tabletBreakpoint` prop. It uses the `tabletBreakpoint` of the parent `<SplitView>` (default `768`).
