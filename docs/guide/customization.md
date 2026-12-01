@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-## Placeholder Screen Options
+## Placeholder Screen Options <Badge type="tip" text="New in 0.0.6-rc.1" />
 
 `<SplitView.Placeholder>` renders a native-stack screen for the placeholder in the right pane on tablets. Configure it with `placeholderStackOptions`, the placeholder counterpart of `stackScreenOptions` on `<SplitView>`. Your options are merged over the built-in ones:
 
