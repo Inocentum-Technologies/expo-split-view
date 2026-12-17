@@ -150,7 +150,7 @@ Only add what the user asked for. Each is independent.
 <SplitView masterList={<MasterList />} leftHeader leftHeaderTitle="Employees" />
 ```
 
-Use `useCustomLeftHeader()` instead when building your own header inside the master list; it returns `{ canGoBack, goBack }` and is a no-op outside the left pane.
+Use `useCustomLeftHeader()` instead when building your own header inside the master list; it returns `{ canGoBack, goBack }` and is a no-op only outside a `<SplitView>` (it works on phones too).
 
 **Resizable pane with persistence:**
 

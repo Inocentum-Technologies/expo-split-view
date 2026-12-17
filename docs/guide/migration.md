@@ -64,6 +64,11 @@ produce a literal `/(group)/[id]` path on reload.
 If your app relied on the previous fallback path, pass `fallbackRoute` explicitly.
 See [Reload and direct URLs](/api/reference#reload-and-direct-urls).
 
+### `useCustomLeftHeader()` and the phone placeholder
+
+- `useCustomLeftHeader()` now resolves in the master list that `<SplitView.Placeholder>` renders on phones. It previously returned `{ canGoBack: false, goBack: () => {} }` there, because the provider only wrapped the left pane. If your custom header relied on `canGoBack` being `false` on phones, gate it explicitly.
+- On phones, `<SplitView.Placeholder>` now injects its back button whenever the pane stack is at its root and either a fallback exists or a parent navigator can go back. The button pops parent history when it exists instead of always navigating to `fallbackRoute`.
+
 ### Requirements
 
 `react` 18 or newer is now declared as a peer dependency.

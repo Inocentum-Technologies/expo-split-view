@@ -16,7 +16,7 @@
 | `<BackIcon>` / `BackIcon` | Component | Platform-adaptive back icon with automatic RTL handling and theme support. |
 | `useSplitView()` | Hook | Provides `{ isTablet, width, navigate(href) }`. |
 | `useDetailScreenBack(options)` | Hook | Configures header back button, Android back handler, and edge-swipe gesture. |
-| `useCustomLeftHeader()` | Hook | Hook for master list components in the left pane to access `{ canGoBack, goBack }`. |
+| `useCustomLeftHeader()` | Hook | Hook for master list components to access `{ canGoBack, goBack }`. |
 | `useSplitViewResize()` | Hook | Reads and controls the master pane width: `{ resizable, width, minWidth, maxWidth, isResizing, setWidth, reset }`. |
 
 
@@ -92,8 +92,10 @@ The module recovers by deriving a **logical parent** from the real URL
   logical parent, on phones and tablets. The fallback is the pathname's parent;
   pass `fallbackRoute` when the parent cannot be inferred (for example a sub-page
   opened from a dynamic detail).
-- **Phone placeholder:** when the master list itself is the only route and the
-  host has a logical parent, the same fallback button is injected.
+- **Phone placeholder:** when the master list is the only route in the pane stack
+  and the host has a logical parent (or a parent navigator has history), the
+  placeholder injects its own back button. It pops that parent history when it
+  exists and only then navigates to the fallback target.
 
 Anchors are still the most robust option: export
 `unstable_settings = { anchor: 'index' }` from the layout that renders
@@ -208,11 +210,12 @@ import { SplitViewPlaceholder } from 'expo-split-view';
 :::
 
 ::: tip Back after a reload
-On phones, when the master list is the only route in the stack but the host layout
-has a logical parent (for example `/employees` inside an app whose root is `/`),
-the placeholder injects a back button to that parent. The target comes from the
-parent `<SplitView>`'s `fallbackRoute`, or its inferred parent. Nothing is injected
-when the host is the app root.
+On phones, when the master list is the only route in the pane stack but the host
+layout has a logical parent (for example `/employees` inside an app whose root is
+`/`), the placeholder injects a back button. It pops the screen that pushed the
+split view when a parent navigator has history, and otherwise navigates to the
+parent `<SplitView>`'s `fallbackRoute` (or its inferred parent). Nothing is
+injected when the host is the app root and no parent history exists.
 :::
 
 
@@ -341,7 +344,7 @@ Outside a `<SplitView>` the hook returns a read-only default: `resizable: false`
 
 ## `useCustomLeftHeader()`
 
-Custom hook for master list components rendered inside the left pane. Use together with `leftHeader={false}` (default) on `<SplitView>` to build your own custom header or back navigation inside the master list.
+Custom hook for master list components rendered by a `<SplitView>` — the left pane on tablets and `SplitView.Placeholder` on phones. Use together with `leftHeader={false}` (default) on `<SplitView>` to build your own custom header or back navigation inside the master list.
 
 ```tsx
 import { useCustomLeftHeader } from 'expo-split-view';
@@ -356,8 +359,8 @@ const { canGoBack, goBack } = useCustomLeftHeader();
 | `canGoBack` | `boolean` | `true` when the screen hosting the split view has a previous screen in the outer navigator, **or** a logical parent fallback exists (reload / direct URL). |
 | `goBack` | `() => void` | Safely pops the screen hosting the split view (never pops right-pane screens), or navigates to the fallback when there is no history. |
 
-::: info Behavior Outside Sidebar
-Outside the left sidebar (for example, on phones where `MasterList` is rendered in the root index screen), it safely returns `{ canGoBack: false, goBack: () => {} }`.
+::: info Behavior Outside a SplitView
+It reads the back state of the screen hosting the split view, so it returns the same value wherever the `<SplitView>` renders the master list. Outside a `<SplitView>` it safely returns `{ canGoBack: false, goBack: () => {} }`.
 :::
 
 

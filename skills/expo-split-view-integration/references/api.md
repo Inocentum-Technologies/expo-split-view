@@ -86,7 +86,7 @@ Place in the pane root `index.tsx`.
 | `hidePlaceholderHeader` | `boolean` | `false` | Shorthand for `headerShown: false`; `placeholderStackOptions` wins on conflict. Tablet only. |
 
 Behavior:
-- Phone → `headerBackVisible: true` normally. With no stack history but a logical parent, it injects a back button calling `router.dismissTo(fallbackRoute)`.
+- Phone → `headerBackVisible: true` while this pane stack has its own history. When the pane stack is at its root and either a `fallbackRoute` exists or a parent navigator can go back, it injects its own back button: `router.back()` when parent history exists, otherwise `router.dismissTo(fallbackRoute)`.
 - Tablet → suppresses the native back arrow (`headerBackVisible: false`, `headerLeft: () => null`); the sidebar/left header is the way out.
 
 ## `<SplitView.Detail>`
@@ -148,7 +148,7 @@ Side effects it owns: header options (`headerBackVisible`/`headerLeft`), Android
 
 ## `useCustomLeftHeader()`
 
-`{ canGoBack, goBack }`. Outside the left pane returns `{ canGoBack: false, goBack: () => {} }`. `goBack()` pops the hosting screen (never the right pane), or navigates to the resolved fallback when there is no history.
+`{ canGoBack, goBack }`. Resolves wherever a `<SplitView>` renders the master list — the left pane on tablets and `SplitView.Placeholder` on phones. Outside a `<SplitView>` it returns `{ canGoBack: false, goBack: () => {} }`. `goBack()` pops the hosting screen (never the right pane), or navigates to the resolved fallback when there is no history.
 
 ## `useSplitViewResize()`
 

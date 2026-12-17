@@ -173,7 +173,7 @@ leftHeader={({ canGoBack, goBack }) => <MyHeader canGoBack={canGoBack} onBack={g
 const { canGoBack, goBack } = useCustomLeftHeader();
 ```
 
-`useCustomLeftHeader()` returns `{ canGoBack: false, goBack: () => {} }` outside the sidebar, so it is safe on phones.
+`useCustomLeftHeader()` resolves wherever a `<SplitView>` renders the master list — the left pane on tablets and `SplitView.Placeholder` on phones. Outside a `<SplitView>` it returns `{ canGoBack: false, goBack: () => {} }`.
 
 ## Custom back icon
 

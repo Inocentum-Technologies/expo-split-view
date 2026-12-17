@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-On tablet, `canGoBack` is `true` when the screen hosting the split view has a previous screen in the outer navigator. On mobile (or outside the left pane), `canGoBack` is `false` and `goBack` is a safe no-op.
+On both layouts, `canGoBack` is `true` when the screen hosting the split view has a previous screen in the outer navigator, or a logical parent fallback exists. Because the hook reads the host's back state, it behaves the same in the left pane on tablets and in the master list that `<SplitView.Placeholder>` renders on phones. Outside a `<SplitView>` it returns `{ canGoBack: false, goBack: () => {} }`.
 
 ## Resizable Master Pane <Badge type="tip" text="New in 0.0.5-rc.1" />
 
