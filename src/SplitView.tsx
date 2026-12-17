@@ -176,29 +176,34 @@ export function SplitView({
                 {/* Lets any descendant read the live pane width via `useSplitViewResize()`. */}
                 <SplitViewResizeContext.Provider value={resizeContextValue}>
                     {/*
-                        The Master pane stays mounted at all times to preserve component states
-                        (unless `unmountMasterOnPhone` is set).
-                        On tablet, it sits on the left with the current (resizable) width.
-                        On phone, it is hidden with display: 'none' and width: 0.
-                        SafeAreaView's left-edge inset pushes the entire row, so the left
-                        pane naturally starts after the camera cutout — no width math needed.
+                        Back state is provided to BOTH panes. On phones the master list is rendered
+                        by SplitView.Placeholder inside the detail pane, so wrapping only the left
+                        pane would make useCustomLeftHeader() a no-op there.
                     */}
-                    {showLeftPane && (
-                        <View
-                            style={[
-                                styles.leftPane,
-                                {
-                                    borderColor: (theme?.colors?.border ?? '#e0e0e0') as ColorValue,
-                                    backgroundColor: (theme?.colors?.card ?? '#ffffff') as ColorValue,
-                                    width: leftPaneWidth,
-                                },
-                                resizable && { maxWidth: MAX_PANE_WIDTH_PERCENT },
-                                !isTablet && styles.hiddenPane,
-                                masterStyle,
-                            ]}
-                        >
-                            <SplitViewLocationContext.Provider value="sidebar">
-                                <SplitViewLeftHeaderContext.Provider value={leftHeaderValue}>
+                    <SplitViewLeftHeaderContext.Provider value={leftHeaderValue}>
+                        {/*
+                            The Master pane stays mounted at all times to preserve component states
+                            (unless `unmountMasterOnPhone` is set).
+                            On tablet, it sits on the left with the current (resizable) width.
+                            On phone, it is hidden with display: 'none' and width: 0.
+                            SafeAreaView's left-edge inset pushes the entire row, so the left
+                            pane naturally starts after the camera cutout — no width math needed.
+                        */}
+                        {showLeftPane && (
+                            <View
+                                style={[
+                                    styles.leftPane,
+                                    {
+                                        borderColor: (theme?.colors?.border ?? '#e0e0e0') as ColorValue,
+                                        backgroundColor: (theme?.colors?.card ?? '#ffffff') as ColorValue,
+                                        width: leftPaneWidth,
+                                    },
+                                    resizable && { maxWidth: MAX_PANE_WIDTH_PERCENT },
+                                    !isTablet && styles.hiddenPane,
+                                    masterStyle,
+                                ]}
+                            >
+                                <SplitViewLocationContext.Provider value="sidebar">
                                     {leftHeader === true && (
                                         <SplitViewSidebarHeader
                                             title={leftHeaderTitle}
@@ -214,42 +219,42 @@ export function SplitView({
                                     )}
                                     {typeof leftHeader === 'function' && leftHeader({ canGoBack, goBack })}
                                     {masterList}
-                                </SplitViewLeftHeaderContext.Provider>
-                            </SplitViewLocationContext.Provider>
+                                </SplitViewLocationContext.Provider>
+                            </View>
+                        )}
+
+                        {/*
+                            Drag handle on the pane boundary. Only on tablet layouts, where both panes
+                            are visible. It takes no layout space and floats above both panes.
+                        */}
+                        {resizable && isTablet && (
+                            <SplitViewResizeHandle
+                                state={handleState}
+                                hitWidth={resizeHandleHitWidth}
+                                panHandlers={resize.panHandlers}
+                                content={customHandle}
+                                style={resizeHandleStyle}
+                                onNudge={nudgeWidth}
+                            />
+                        )}
+
+                        {/*
+                            The Detail pane holds the active screens.
+                            When rotating, the stack stays mounted so user inputs and scroll states persist.
+                        */}
+                        <View
+                            style={[
+                                styles.rightPane,
+                                { backgroundColor: (theme?.colors?.background ?? '#ffffff') as ColorValue },
+                                detailStyle,
+                            ]}
+                        >
+                            {/* Shares the host fallback with the phone placeholder. */}
+                            <SplitViewFallbackContext.Provider value={resolvedFallbackRoute}>
+                                {children ?? <Stack screenOptions={resolvedStackScreenOptions} />}
+                            </SplitViewFallbackContext.Provider>
                         </View>
-                    )}
-
-                    {/*
-                        Drag handle on the pane boundary. Only on tablet layouts, where both panes
-                        are visible. It takes no layout space and floats above both panes.
-                    */}
-                    {resizable && isTablet && (
-                        <SplitViewResizeHandle
-                            state={handleState}
-                            hitWidth={resizeHandleHitWidth}
-                            panHandlers={resize.panHandlers}
-                            content={customHandle}
-                            style={resizeHandleStyle}
-                            onNudge={nudgeWidth}
-                        />
-                    )}
-
-                    {/*
-                        The Detail pane holds the active screens.
-                        When rotating, the stack stays mounted so user inputs and scroll states persist.
-                    */}
-                    <View
-                        style={[
-                            styles.rightPane,
-                            { backgroundColor: (theme?.colors?.background ?? '#ffffff') as ColorValue },
-                            detailStyle,
-                        ]}
-                    >
-                        {/* Shares the host fallback with the phone placeholder. */}
-                        <SplitViewFallbackContext.Provider value={resolvedFallbackRoute}>
-                            {children ?? <Stack screenOptions={resolvedStackScreenOptions} />}
-                        </SplitViewFallbackContext.Provider>
-                    </View>
+                    </SplitViewLeftHeaderContext.Provider>
                 </SplitViewResizeContext.Provider>
             </SplitViewBreakpointContext.Provider>
         </SafeAreaView>

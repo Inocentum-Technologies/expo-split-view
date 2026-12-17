@@ -37,22 +37,45 @@ export function SplitViewPlaceholder({
     const router = useRouter();
     const fallbackRoute = useSplitViewFallbackRoute();
 
-    // Parent bubbling is intended here: before a reload the outer stack provides the
-    // back arrow to the screen that pushed the split view. After a reload it cannot.
+    // Only this pane stack's own history gives its header a back button. A parent that can
+    // go back but renders no header back target (a Tabs navigator) leaves this header with
+    // no arrow, so the module injects its own whenever the pane stack sits at its root.
+    // Mirrors the pane-only check in useDetailScreenBack.
     const subscribe = useCallback(
-        (notify: () => void) => navigation.addListener('state', notify),
+        (notify: () => void) => {
+            const offState = navigation.addListener('state', notify);
+            const offFocus = navigation.addListener('focus', notify);
+            return () => {
+                offState();
+                offFocus();
+            };
+        },
         [navigation]
     );
-    const checkCanGoBack = useCallback(() => navigation.canGoBack(), [navigation]);
+
+    const checkCanGoBack = useCallback(() => {
+        const state = navigation.getState();
+        if (!state?.routes) return false;
+        if (state.type && state.type !== 'stack') return false;
+        return state.index > 0;
+    }, [navigation]);
+
     const canGoBack = useSyncExternalStore(subscribe, checkCanGoBack, checkCanGoBack);
 
-    // After a reload on the master list itself there is nothing to pop, so inject the
-    // same fallback back affordance the detail screens use.
-    const showCustomBack = !isTablet && !canGoBack && fallbackRoute !== null;
+    // Inject whenever the pane stack is at its root and there is anywhere to go:
+    // a resolved fallback, or real history in a parent navigator.
+    const showCustomBack =
+        !isTablet && !canGoBack && (fallbackRoute !== null || navigation.canGoBack());
 
     const onBack = useCallback(() => {
+        // Pop the screen that pushed the split view when that history exists; otherwise
+        // dismiss to the section's logical parent (reload / direct URL).
+        if (navigation.canGoBack()) {
+            router.back();
+            return;
+        }
         if (fallbackRoute) router.dismissTo(fallbackRoute);
-    }, [router, fallbackRoute]);
+    }, [navigation, router, fallbackRoute]);
 
     const phoneOptions = useMemo<NativeStackNavigationOptions>(() => {
         if (!showCustomBack) return PHONE_OPTIONS;
