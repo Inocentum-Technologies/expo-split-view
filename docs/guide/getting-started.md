@@ -108,9 +108,11 @@ to go back to. Two things keep back navigation working:
 2. **Module fallbacks.** Without anchors, the module derives a logical parent from
    the real URL (route groups stripped, params resolved). The sidebar back button,
    the detail header and the phone placeholder use it when the stack has no
-   history. Pass `fallbackRoute` to `<SplitView>` when the host's parent cannot be
-   inferred, and use the `fallbackRoute` option of `useDetailScreenBack` for
-   sub-pages whose parent is not simply the previous URL segment.
+   history. The phone placeholder pops a parent navigator's history when that
+   exists, and only then uses the fallback. Pass `fallbackRoute` to `<SplitView>`
+   when the host's parent cannot be inferred, and use the `fallbackRoute` option of
+   `useDetailScreenBack` for sub-pages whose parent is not simply the previous URL
+   segment.
 
 See [Reload and direct URLs](/api/reference#reload-and-direct-urls) in the API
 reference for the exact behavior.

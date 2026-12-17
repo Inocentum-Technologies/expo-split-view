@@ -2,6 +2,20 @@
 
 All notable changes to `expo-split-view`, newest first. Releases are published on [npm](https://www.npmjs.com/package/expo-split-view).
 
+## 0.0.6-rc.2
+
+### 🐛 Fixes
+
+#### 📱 Phone back button
+- On phones, the placeholder now decides whether to inject its back button from the pane stack's **own** history instead of `navigation.canGoBack()`, which also reports parent history. A parent that can go back but renders no header back target — a Tabs navigator, for example — previously suppressed the button and left the master list with no way back.
+- The injected button pops real history first (`router.back()`) when a parent navigator can go back, and only then falls back to `router.dismissTo(fallbackRoute)`. Previously it always navigated to the fallback target.
+
+#### 🧭 `useCustomLeftHeader()` on phones
+- The left-header context now wraps both panes, so `useCustomLeftHeader()` also works for the master list that `<SplitView.Placeholder>` renders on phones. Previously it returned the default `{ canGoBack: false, goBack: () => {} }` there, because the provider only wrapped the left pane.
+
+### 📖 Documentation
+- Updated the `useCustomLeftHeader()` and phone-placeholder back behavior in the [API reference](/api/reference#splitview-placeholder), the [customization guide](/guide/customization#custom-header-in-master-list-usecustomleftheader), and the AI agent skill.
+
 ## 0.0.6-rc.1
 
 ### 🚀 What's New
