@@ -1,6 +1,6 @@
 import { Stack, useTheme, type NativeStackNavigationOptions } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { SplitViewProps, SplitViewResizeHandleState, UseSplitViewResizeResult } from './types';
 import { SplitViewLocationContext } from './SplitViewLocationContext';
 import { useCallback, useMemo } from 'react';
@@ -125,7 +125,7 @@ export function SplitView({
     // Fill all safe-area padding gutters (status-bar strip, camera-cutout gap,
     // home-indicator strip) with the theme background so they never show a
     // jarring white/default colour in dark mode.
-    const gutterBg = (theme?.colors?.background ?? '#ffffff') as ColorValue;
+    const gutterBg = theme?.colors?.background ?? '#ffffff';
 
     // Back state for the screen hosting this SplitView. When the outer stack has no
     // history (reload / direct URL), this falls back to the host's logical parent.
@@ -194,8 +194,8 @@ export function SplitView({
                                 style={[
                                     styles.leftPane,
                                     {
-                                        borderColor: (theme?.colors?.border ?? '#e0e0e0') as ColorValue,
-                                        backgroundColor: (theme?.colors?.card ?? '#ffffff') as ColorValue,
+                                        borderColor: theme?.colors?.border ?? '#e0e0e0',
+                                        backgroundColor: theme?.colors?.card ?? '#ffffff',
                                         width: leftPaneWidth,
                                     },
                                     resizable && { maxWidth: MAX_PANE_WIDTH_PERCENT },
@@ -245,7 +245,7 @@ export function SplitView({
                         <View
                             style={[
                                 styles.rightPane,
-                                { backgroundColor: (theme?.colors?.background ?? '#ffffff') as ColorValue },
+                                { backgroundColor: theme?.colors?.background ?? '#ffffff' },
                                 detailStyle,
                             ]}
                         >
@@ -268,8 +268,6 @@ const styles = StyleSheet.create({
     },
     leftPane: {
         borderRightWidth: 1,
-        borderColor: '#e0e0e0',
-        backgroundColor: '#fff',
     },
     rightPane: {
         flex: 1,

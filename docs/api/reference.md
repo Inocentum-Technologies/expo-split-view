@@ -1,9 +1,9 @@
 # API Reference
 
-`expo-split-view` exposes compound components as well as direct named exports and hooks.
+`expo-split-view` exposes a compound component, a standalone `BackIcon`, and a set of hooks.
 
 ::: warning Upgrading
-`tabletBreakpoint` is now configured **only** on `<SplitView>`. It was removed from `<SplitView.Placeholder>`, `useSplitView()`, and `useDetailScreenBack()`. See the [migration guide](/guide/migration).
+`tabletBreakpoint` is now configured **only** on `<SplitView>`. It was removed from `<SplitView.Placeholder>`, `useSplitView()`, and `useDetailScreenBack()` — see [Migrate to v0.0.4+](/guide/migration-0-0-4). Version 0.1.0 also removed the `SplitViewPlaceholder` / `SplitViewDetail` named exports and a few `useDetailScreenBack()` members — see [Migrate to v0.1.0+](/guide/migration).
 :::
 
 ## Available Exports
@@ -11,8 +11,8 @@
 | Export | Type | Description |
 | :--- | :--- | :--- |
 | `<SplitView>` | Component | Root layout component (renders left master pane and right `<Stack />`). |
-| `<SplitView.Placeholder>` / `SplitViewPlaceholder` | Component | Displays master list on phone, placeholder on tablet. |
-| `<SplitView.Detail>` / `SplitViewDetail` | Component | Detail screen container with auto-bound edge-swipe gestures. |
+| `<SplitView.Placeholder>` | Component | Displays master list on phone, placeholder on tablet. |
+| `<SplitView.Detail>` | Component | Detail screen container with auto-bound edge-swipe gestures. |
 | `<BackIcon>` / `BackIcon` | Component | Platform-adaptive back icon with automatic RTL handling and theme support. |
 | `useSplitView()` | Hook | Provides `{ isTablet, width, navigate(href) }`. |
 | `useDetailScreenBack(options)` | Hook | Configures header back button, Android back handler, and edge-swipe gesture. |
@@ -170,12 +170,10 @@ The safe-area top inset is added on top of these values.
 
 ## `<SplitView.Placeholder />`
 
-Index component placed in your route group's root `index.tsx`. Also available as named export `SplitViewPlaceholder`.
+Index component placed in your route group's root `index.tsx`.
 
 ```tsx
 import { SplitView } from 'expo-split-view';
-// or
-import { SplitViewPlaceholder } from 'expo-split-view';
 ```
 
 ### Props
@@ -221,12 +219,10 @@ injected when the host is the app root and no parent history exists.
 
 ## `<SplitView.Detail />`
 
-Detail container component placed in your route group's `[id]/index.tsx`. Also available as named export `SplitViewDetail`.
+Detail container component placed in your route group's `[id]/index.tsx`.
 
 ```tsx
 import { SplitView } from 'expo-split-view';
-// or
-import { SplitViewDetail } from 'expo-split-view';
 ```
 
 ### Props
@@ -270,11 +266,9 @@ import { useDetailScreenBack } from 'expo-split-view';
 
 const {
   showCustomBack,
-  showCustomMobileBack,
   handleBack,
   panHandlers,
   isTablet,
-  hasIndexInHistory,
   isTabletAtRoot,
 } = useDetailScreenBack(options);
 ```
@@ -290,14 +284,12 @@ The tablet breakpoint comes from the parent `<SplitView>`'s `tabletBreakpoint` p
 | `backTitle` | `string \| null` | `'Back'` | Back button label on iOS (pass `""` or `null` to hide). |
 | `showHeaderButton` | `boolean` | `true` | Automatically inject custom back button when required. |
 | `tintColor` | `ColorValue` | `theme-adaptive` | Custom tint color for back chevron and text (defaults to black in light mode and white in dark mode). |
-| `masterRouteName` | `string` | `'index'` | Name of the master list route to search for in navigation history. |
-| `isMasterRoute` | `(routeName: string) => boolean` | `undefined` | Custom predicate function to match the master list screen in stack history. |
 | `onFallback` | `() => void` | `undefined` | Custom callback invoked on fallback navigation (e.g. for custom modals or bottom sheets). An inline function is fine: the latest one is always called, without re-applying header options or handlers. |
 | `disableEdgeSwipeGesture` | `boolean` | `false` | Disable edge-swipe back gesture handling (e.g. inside swipeable tabs or bottom sheets). |
 | `renderBackIcon` | `(props: { color?: ColorValue }) => ReactNode` | `undefined` | Custom back icon renderer (defaults to chevron `<`). |
 
-::: tip Memoize `renderBackIcon` and `isMasterRoute`
-A new function identity makes the hook re-apply the header options (`renderBackIcon`) or re-subscribe to navigation events (`isMasterRoute`) on every render. Defining them outside the component, or wrapping them in `useCallback`, avoids that. `onFallback` does not need this.
+::: tip Memoize `renderBackIcon`
+A new function identity makes the hook re-apply the header options on every render. Defining it outside the component, or wrapping it in `useCallback`, avoids that. `onFallback` does not need this.
 :::
 
 ### Return Value (`UseDetailBackResult`)
@@ -305,11 +297,9 @@ A new function identity makes the hook re-apply the header options (`renderBackI
 | Property | Type | Description |
 | :--- | :--- | :--- |
 | `showCustomBack` | `boolean` | `true` when this stack has no previous route but the screen has a logical parent (reload / direct URL). Applies to phones and tablets. |
-| `showCustomMobileBack` | `boolean` | Phone-only alias of `showCustomBack`, kept for backwards compatibility. |
 | `handleBack` | `() => void` | Executes the safe back action: pops this stack when possible, calls `onFallback`, or navigates to the fallback with `router.dismissTo`. |
 | `panHandlers` | `GestureResponderHandlers` | Touch handlers for the edge-swipe back gesture (phone layouts). Handled automatically when using `<SplitView.Detail>`. |
 | `isTablet` | `boolean` | `true` if current viewport width >= the parent `<SplitView>`'s `tabletBreakpoint`. |
-| `hasIndexInHistory` | `boolean` | `true` if the master list route exists in the current stack history. Matching is exact on the last non-group segment and dynamic routes such as `[id]/index` are excluded; it no longer gates the back handling. |
 | `isTabletAtRoot` | `boolean` | `true` when on tablet and at the root of the navigation stack. Back is intercepted to return to placeholder/fallback instead of exiting the app. |
 
 The hook does not re-render your screen on every navigation event or window resize. It re-renders only when the layout crosses the tablet breakpoint or when its navigation-derived values (whether the stack can go back) change. The returned object is memoized, so it is safe to use in dependency arrays.

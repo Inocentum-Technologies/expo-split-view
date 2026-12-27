@@ -1,6 +1,6 @@
 {
   "name": "expo-split-view",
-  "version": "0.0.6-rc.2",
+  "version": "0.1.0",
   "description": "Responsive Master-Detail SplitView for Expo Router with automatic navigation coordination and back gesture handling.",
   "main": "index.ts",
   "types": "index.ts",
@@ -8,13 +8,14 @@
   "files": [
     "index.ts",
     "src",
+    "!src/**/*.test.ts",
     "skills",
     "app.plugin.js",
     "expo-module.config.json"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit",
+    "test": "vitest run",
     "prepublishOnly": "npm run typecheck",
     "release": "npm publish --access public",
     "example:root": "npm --prefix example-split-view-root start -- -c",
@@ -70,6 +71,7 @@
     "react-native": ">=0.85.3 <0.89.0",
     "react-native-safe-area-context": "*",
     "typescript": ">=5.9.2",
-    "vitepress": "^2.0.0-alpha.21"
+    "vitepress": "^2.0.0-alpha.21",
+    "vitest": "^5.1.2"
   }
 }

@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from 'expo-router';
 import { BackIcon } from './BackIcon';
 
-export interface SplitViewSidebarHeaderProps {
+interface SplitViewSidebarHeaderProps {
     title?: string;
     renderBackIcon?: () => ReactNode;
     backIconColor?: ColorValue;

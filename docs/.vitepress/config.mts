@@ -22,7 +22,8 @@ export default defineConfig({
           { text: 'Quick Start', link: '/guide/quick-start' },
           { text: 'Customization', link: '/guide/customization' },
           { text: 'Example App', link: '/guide/example' },
-          { text: 'Migrate to v0.0.4+', link: '/guide/migration' },
+          { text: 'Migrate to v0.1.0+', link: '/guide/migration' },
+          { text: 'Migrate to v0.0.4+', link: '/guide/migration-0-0-4' },
           { text: 'Changelog', link: '/guide/changelog' },
         ]
       },

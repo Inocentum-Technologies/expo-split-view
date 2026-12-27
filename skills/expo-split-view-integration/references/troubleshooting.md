@@ -18,7 +18,7 @@ Symptom → cause → fix. Check the first three before anything else: they acco
 | Back button goes to the wrong place on a sub-page | Parent is not the previous URL segment (e.g. sub-page of a dynamic detail) | Set `backOptions.fallbackRoute` (or the hook's `fallbackRoute`) explicitly. |
 | Edge-swipe back does not work | Screen root is a `ScrollView`/`FlatList`, so `<SplitView.Detail>`'s `panHandlers` never reach the root | Call `useDetailScreenBack()` yourself and spread `panHandlers` on the root. |
 | Edge-swipe fights a tab swiper or sheet | Gesture conflict | `disableEdgeSwipeGesture: true` in `backOptions`, or handle dismissal with `onFallback`. |
-| Header back button flickers / navigation re-subscribes every render | `renderBackIcon` or `isMasterRoute` is an inline function | Define them at module scope or wrap in `useCallback`. |
+| Header back button flickers / navigation re-subscribes every render | `renderBackIcon` is an inline function | Define it at module scope or wrap in `useCallback`. |
 | `<Stack>` appears twice / double headers | A second `<Stack>` rendered in the same layout | Remove it; `<SplitView>` owns the stack. Options go through `<Stack.Screen>` / `navigation.setOptions`. |
 | Screen fails to render / Metro can't resolve the package | Package ships raw TS (`main: index.ts`) and was excluded from transpilation | Do not add `expo-split-view` to `transpilePackages`/block lists; let Metro transpile `node_modules/expo-split-view`. |
 | `tabletBreakpoint` passed to a hook/Placeholder is ignored | Removed in 0.0.4 — breakpoint lives only on `<SplitView>` | Move it to `<SplitView tabletBreakpoint={...} />`. TypeScript will error; plain JS silently uses `768`. |
@@ -26,7 +26,7 @@ Symptom → cause → fix. Check the first three before anything else: they acco
 | Pane resizes past the intended max | Values are clamped to `masterListMaxWidth` *and* 60% of the window | Expected. Raise the window or accept the 60% cap. |
 | Drag handle invisible | Custom `resizeHandle` rendered but hit target is transparent | That is intentional (`resizeHandleStyle` styles the target); style it to see it while designing. |
 | `useSplitViewResize().setWidth` does nothing | `resizable` is false, or below the breakpoint | Set `resizable` on `<SplitView>`; resize only applies to tablet layouts. |
-| Wrong route treated as the master list | Root route is not named `index`, or a custom layout name | Keep the pane root at `index`; otherwise pass `isMasterRoute` to `useDetailScreenBack` (memoized). |
+| Wrong route treated as the placeholder | Pane root route is not named `index`, or a custom layout name | Keep the pane root at `index`: `navigate()` detects the placeholder by that route name. |
 
 ## Debugging checks
 
@@ -34,7 +34,7 @@ Symptom → cause → fix. Check the first three before anything else: they acco
 - **Is it the route name?** Log `usePathname()` in the pane root. If it is not `.../index`, the module will not treat it as the placeholder.
 - **Is it insets?** Temporarily set `safeAreaEdges={[]}`. If the gap disappears, the issue was insets, not layout.
 - **Is it mounting?** Log a `useEffect` in the master list and count invocations per platform. Two on phone = the default double mount.
-- **Is it history?** Use `canGoBack` from `useDetailScreenBack()` and `hasIndexInHistory` to distinguish "nothing to pop" from "popped to the wrong place".
+- **Is it history?** Compare `showCustomBack` and `isTabletAtRoot` from `useDetailScreenBack()`: `showCustomBack` means nothing to pop but a logical parent exists; `isTabletAtRoot` means tablet with nothing to pop.
 
 ## Do not
 

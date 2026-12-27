@@ -2,8 +2,9 @@ import { type Href, useNavigation, usePathname, useRouter } from 'expo-router';
 import { useCallback, useContext, useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { SplitViewLocationContext } from './SplitViewLocationContext';
-import { useTabletBreakpoint } from './SplitViewBreakpointContext';
+import { useIsTablet } from './SplitViewBreakpointContext';
 import { getHostBasePath, matchesRouteName } from './navigation';
+import { isStackNavigatorState, toNavigatorState } from './navigationState';
 import type { UseSplitViewResult } from './types';
 
 /** The placeholder is the layout's index screen. */
@@ -16,10 +17,10 @@ export function useSplitView(): UseSplitViewResult {
     const navigation = useNavigation();
     const pathname = usePathname();
     const location = useContext(SplitViewLocationContext);
+    // Public and live: consumers lay out from it, so it re-renders on every resize tick.
     const { width } = useWindowDimensions();
     // The breakpoint is configured once, on the parent <SplitView>.
-    const breakpoint = useTabletBreakpoint();
-    const isTablet = width >= breakpoint;
+    const isTablet = useIsTablet();
 
     const navigate = useCallback(
         (href: Href) => {
@@ -29,25 +30,29 @@ export function useSplitView(): UseSplitViewResult {
             }
 
             // Read inside the callback so the state is never stale.
-            const state = navigation.getState();
-            const pane =
+            const state = toNavigatorState(navigation.getState());
+            const pane = toNavigatorState(
                 location === 'sidebar'
-                    ? state?.routes[state.index]?.state // pane Stack, child of the hosting route
-                    : state; // already inside the pane
+                    ? state?.routes?.[state.index ?? 0]?.state // pane Stack, child of the hosting route
+                    : state // already inside the pane
+            );
+            const paneRoutes = pane?.routes;
 
             // Pane not mounted yet, or not a stack: push never destroys history.
-            // Expo Router 58's tree state can omit `type`, so a missing type is treated as a stack.
-            if (!pane?.routes || (pane.type && pane.type !== 'stack')) {
+            if (!paneRoutes || !isStackNavigatorState(pane)) {
                 router.push(href);
                 return;
             }
 
-            const depth = pane.routes.length - 1; // screens above the pane root (index / placeholder)
-            const paneRootIsPlaceholder = isPaneRootRoute(pane.routes[0]?.name);
+            const depth = paneRoutes.length - 1; // screens above the pane root (index / placeholder)
+            const paneRootIsPlaceholder = isPaneRootRoute(paneRoutes[0]?.name);
 
             if (depth === 0 && paneRootIsPlaceholder) {
                 // Normal case: the pane shows the placeholder. Push so Back returns to it.
-                const outerState = location === 'sidebar' ? state : navigation.getParent()?.getState();
+                const outerState =
+                    location === 'sidebar'
+                        ? state
+                        : toNavigatorState(navigation.getParent()?.getState());
                 const focusedRoute = outerState?.routes?.[outerState.index ?? 0];
                 const atHostBase = getHostBasePath(pathname, focusedRoute?.name) === pathname;
                 if (atHostBase) {

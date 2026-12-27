@@ -5,12 +5,13 @@ import {
     useTheme,
     type NativeStackNavigationOptions,
 } from 'expo-router';
-import { StyleSheet, Text, View, type ColorValue } from 'react-native';
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo } from 'react';
 import type { SplitViewPlaceholderProps } from './types';
 import { useIsTablet } from './SplitViewBreakpointContext';
 import { useSplitViewFallbackRoute } from './SplitViewFallbackContext';
 import { HeaderBackButton } from './HeaderBackButton';
+import { resolveStackBack, useNavigatorStackState } from './navigationState';
 
 // Stable references so <Stack.Screen> only re-applies options when the mode changes.
 const renderNoHeaderLeft = () => null;
@@ -40,27 +41,7 @@ export function SplitViewPlaceholder({
     // Only this pane stack's own history gives its header a back button. A parent that can
     // go back but renders no header back target (a Tabs navigator) leaves this header with
     // no arrow, so the module injects its own whenever the pane stack sits at its root.
-    // Mirrors the pane-only check in useDetailScreenBack.
-    const subscribe = useCallback(
-        (notify: () => void) => {
-            const offState = navigation.addListener('state', notify);
-            const offFocus = navigation.addListener('focus', notify);
-            return () => {
-                offState();
-                offFocus();
-            };
-        },
-        [navigation]
-    );
-
-    const checkCanGoBack = useCallback(() => {
-        const state = navigation.getState();
-        if (!state?.routes) return false;
-        if (state.type && state.type !== 'stack') return false;
-        return state.index > 0;
-    }, [navigation]);
-
-    const canGoBack = useSyncExternalStore(subscribe, checkCanGoBack, checkCanGoBack);
+    const { canGoBack } = useNavigatorStackState(navigation);
 
     // Inject whenever the pane stack is at its root and there is anywhere to go:
     // a resolved fallback, or real history in a parent navigator.
@@ -70,11 +51,16 @@ export function SplitViewPlaceholder({
     const onBack = useCallback(() => {
         // Pop the screen that pushed the split view when that history exists; otherwise
         // dismiss to the section's logical parent (reload / direct URL).
-        if (navigation.canGoBack()) {
+        const action = resolveStackBack(navigation.getState(), {
+            // Parent-inclusive on purpose, unlike the pane-only default.
+            hasHistory: navigation.canGoBack(),
+            hasFallback: fallbackRoute !== null,
+        });
+        if (action === 'pop') {
             router.back();
-            return;
+        } else if (action === 'fallback' && fallbackRoute) {
+            router.dismissTo(fallbackRoute);
         }
-        if (fallbackRoute) router.dismissTo(fallbackRoute);
     }, [navigation, router, fallbackRoute]);
 
     const phoneOptions = useMemo<NativeStackNavigationOptions>(() => {
@@ -112,14 +98,14 @@ export function SplitViewPlaceholder({
                 <View
                     style={[
                         styles.container,
-                        { backgroundColor: (theme?.colors?.background ?? '#ffffff') as ColorValue },
+                        { backgroundColor: theme?.colors?.background ?? '#ffffff' },
                         placeholderContainerStyle,
                     ]}
                 >
                     <Text
                         style={[
                             styles.text,
-                            { color: (theme?.dark ? '#8E8E93' : '#888888') as ColorValue },
+                            { color: theme?.dark ? '#8E8E93' : '#888888' },
                             placeholderTextStyle,
                         ]}
                     >
@@ -136,10 +122,8 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#fff',
     },
     text: {
-        color: '#888',
         fontSize: 16,
     },
 });

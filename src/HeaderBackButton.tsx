@@ -3,7 +3,7 @@ import { useTheme } from 'expo-router';
 import { Platform, Pressable, StyleSheet, Text, type ColorValue } from 'react-native';
 import { BackIcon } from './BackIcon';
 
-export interface HeaderBackButtonProps {
+interface HeaderBackButtonProps {
     onPress: () => void;
     tintColor?: ColorValue;
     backTitle?: string | null;

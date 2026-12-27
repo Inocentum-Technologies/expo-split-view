@@ -4,7 +4,7 @@ import { useTheme } from 'expo-router';
 import { RESIZE_ACCESSIBILITY_STEP } from './constants';
 import type { SplitViewResizeHandleState } from './types';
 
-export interface SplitViewResizeHandleProps {
+interface SplitViewResizeHandleProps {
     state: SplitViewResizeHandleState;
     hitWidth: number;
     panHandlers: GestureResponderHandlers;

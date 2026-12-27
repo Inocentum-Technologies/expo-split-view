@@ -285,14 +285,6 @@ export interface UseDetailScreenBackOptions {
      */
     tintColor?: ColorValue;
     /**
-     * Name of the master list route to search for in navigation history. Defaults to 'index'.
-     */
-    masterRouteName?: string;
-    /**
-     * Custom predicate to determine whether a route name corresponds to the master list.
-     */
-    isMasterRoute?: (routeName: string) => boolean;
-    /**
      * Optional custom fallback action called instead of `router.dismissTo(targetFallback)`.
      * Useful for custom navigators, bottom sheets, or custom modal dismissals.
      */
@@ -314,10 +306,6 @@ export interface UseDetailBackResult {
      */
     showCustomBack: boolean;
     /**
-     * Phone-only alias of `showCustomBack`. Kept for backwards compatibility.
-     */
-    showCustomMobileBack: boolean;
-    /**
      * Function that executes the safe back action.
      */
     handleBack: () => void;
@@ -329,12 +317,6 @@ export interface UseDetailBackResult {
      * Whether the current screen is in tablet layout.
      */
     isTablet: boolean;
-    /**
-     * Whether the master list route is present in the stack's navigation history.
-     * Dynamic routes such as `[id]/index` are not treated as the master list. This no
-     * longer gates the back handling; use `showCustomBack`.
-     */
-    hasIndexInHistory: boolean;
     /**
      * Whether the current screen is on a tablet and at the root of the navigation stack
      * (i.e. the detail was opened via router.replace and there is nothing to pop).

@@ -1,85 +1,50 @@
-# Migration Guide
+# Migrate to v0.1.0+
 
-Changes you may need to act on when upgrading to `expo-split-view` **0.0.4 or later**. For the full list of changes, see the [changelog](/guide/changelog).
+Changes you may need to act on when upgrading to `expo-split-view` **0.1.0 or later**. Upgrading
+from 0.0.3 or earlier? Read [Migrate to v0.0.4+](/guide/migration-0-0-4) first. For the full list of
+changes, see the [changelog](/guide/changelog).
 
-## Breaking: `tabletBreakpoint` is configured only on `<SplitView>`
+## Breaking: 0.1.0 removes unused API
 
-The tablet breakpoint is now set in one place, the `tabletBreakpoint` prop of `<SplitView>`. Everything inside that `<SplitView>` follows it automatically, so the layout, the placeholder, `useSplitView()`, and `useDetailScreenBack()` can no longer disagree about what counts as a tablet.
-
-These per-component overrides were **removed**:
+Nothing changes on screen. These members were removed because nothing in the module used them, so
+most apps need no changes at all.
 
 | Removed | Replacement |
 | :--- | :--- |
-| `<SplitView.Placeholder tabletBreakpoint={…} />` prop | Set `tabletBreakpoint` on `<SplitView>`. |
-| `useSplitView(breakpoint)` argument | Call `useSplitView()` with no argument. |
-| `tabletBreakpoint` option of `useDetailScreenBack()` (and of `backOptions` on `<SplitView.Detail>`) | Set `tabletBreakpoint` on `<SplitView>`. |
+| `useDetailScreenBack()` result `hasIndexInHistory` | Nothing. It no longer gated the back handling; use `showCustomBack`. |
+| `useDetailScreenBack()` result `showCustomMobileBack` | `showCustomBack`, which already covers phones and tablets. |
+| `useDetailScreenBack()` options `masterRouteName` and `isMasterRoute` | Nothing. They only fed `hasIndexInHistory`. |
+| Named exports `SplitViewPlaceholder` and `SplitViewDetail` | `<SplitView.Placeholder>` and `<SplitView.Detail>`. |
+| Named export `SplitViewLeftHeaderContext` | `useCustomLeftHeader()`. |
 
 ```tsx
 // Before
-<SplitView masterList={<MasterList />} tabletBreakpoint={900} />
-<SplitView.Placeholder masterList={<MasterList />} tabletBreakpoint={900} />
-const { isTablet } = useSplitView(900);
-useDetailScreenBack({ tabletBreakpoint: 900 });
+import { SplitViewDetail } from 'expo-split-view';
+const { showCustomMobileBack } = useDetailScreenBack();
 
 // After
-<SplitView masterList={<MasterList />} tabletBreakpoint={900} />
-<SplitView.Placeholder masterList={<MasterList />} />
-const { isTablet } = useSplitView();
-useDetailScreenBack();
+import { SplitView } from 'expo-split-view';
+const { showCustomBack } = useDetailScreenBack();
 ```
 
 ::: warning
-TypeScript reports an error for every leftover usage. In plain JavaScript the old values are silently ignored, so search your project for `tabletBreakpoint`, `useSplitView(` and `backOptions`.
+TypeScript reports an error for every leftover usage. In plain JavaScript the removed result fields
+are `undefined`, so search your project for `hasIndexInHistory`, `showCustomMobileBack`,
+`masterRouteName`, `isMasterRoute`, `SplitViewPlaceholder`, `SplitViewDetail` and
+`SplitViewLeftHeaderContext`.
 :::
 
-If you never customized the breakpoint, nothing changes: the default is still `768`. Outside a `<SplitView>`, `useSplitView()` and `useDetailScreenBack()` also fall back to `768`.
+### Behavior to be aware of
 
-## Behavior changes to be aware of
+- **Sidebar back button after a screen regains focus.** The sidebar back button and its fallback
+  target now refresh when a screen regains focus, not only when navigation state changes. Previously
+  they could show a stale state until the next navigation.
+- **Reported pane width with `resizable`.** The width reported by `useSplitViewResize()` and the
+  `onMasterListResize*` callbacks is now always capped to 60% of the window, including right after
+  the window shrinks. The pane itself was already capped, so nothing moves on screen; only the
+  reported number changes.
 
-### Sidebar header default height
+## Older versions
 
-The built-in sidebar header (`leftHeader={true}`) now picks its default height from the platform and window size: 50 on iPad or tablet-sized iOS windows, 44 on iPhone in portrait, 32 on iPhone in landscape, and on Android/Web 64 for tablet-sized windows and 56 for phone-sized ones (previously 64 on all Android/Web windows). If you need the exact old values, set `leftHeaderHeight` explicitly. See [Default sidebar header height](/api/reference#default-sidebar-header-height).
-
-### `stackScreenOptions` defaults
-
-The default options for the right-pane `<Stack />` now also include native header inset flags (`unstable_nativeProps.headerConfig`). Your `stackScreenOptions` are merged over the defaults, so options you already pass keep working. See [Stack screen option defaults](/api/reference#stack-screen-option-defaults).
-
-### Back navigation after reload / direct URLs <Badge type="tip" text="New in 0.0.5-rc.1" />
-
-Fallback targets are now derived from `usePathname()` instead of `useSegments()`, so
-route groups are stripped and dynamic params are resolved. The old inference could
-produce a literal `/(group)/[id]` path on reload.
-
-- `<SplitView>` gained `fallbackRoute`. When the outer stack has no history, the
-  sidebar back button goes to the inferred parent of the host layout (or the prop).
-  It is now shown (and works) where it previously did nothing.
-- `useCustomLeftHeader().canGoBack` can now be `true` when a logical parent exists,
-  even without outer history. `goBack()` navigates to that fallback in that case.
-- `useDetailScreenBack()` injects its header back button on tablets too, not only
-  on phones. `showCustomMobileBack` remains as the phone-only alias of the new
-  `showCustomBack`.
-- Dynamic routes such as `[id]/index` are no longer mistaken for the master list
-  when checking history.
-
-If your app relied on the previous fallback path, pass `fallbackRoute` explicitly.
-See [Reload and direct URLs](/api/reference#reload-and-direct-urls).
-
-### `useCustomLeftHeader()` and the phone placeholder
-
-- `useCustomLeftHeader()` now resolves in the master list that `<SplitView.Placeholder>` renders on phones. It previously returned `{ canGoBack: false, goBack: () => {} }` there, because the provider only wrapped the left pane. If your custom header relied on `canGoBack` being `false` on phones, gate it explicitly.
-- On phones, `<SplitView.Placeholder>` now injects its back button whenever the pane stack is at its root and either a fallback exists or a parent navigator can go back. The button pops parent history when it exists instead of always navigating to `fallbackRoute`.
-
-### Requirements
-
-`react` 18 or newer is now declared as a peer dependency.
-
-## New: `unmountMasterOnPhone`
-
-An opt-in prop on `<SplitView>` (default `false`, so existing apps are unaffected) that unmounts the hidden left pane on phones, so your master list is mounted once instead of twice. See [Mounting behavior on phones](/api/reference#mounting-behavior-on-phones).
-
-## Under the hood (no action needed)
-
-- Components and hooks that depend on the breakpoint re-render only when the window width crosses it, not on every resize tick.
-- `useDetailScreenBack()` re-renders only when its navigation-derived values change, not on every navigation event.
-- `useSplitView()` and `useDetailScreenBack()` return memoized objects, and an inline `onFallback` no longer causes the hook to re-apply handlers on every render.
-- `<BackIcon />` is wrapped in `React.memo`.
+- [Migrate to v0.0.4+](/guide/migration-0-0-4) — `tabletBreakpoint` moving to `<SplitView>`, the
+  0.0.5 back-navigation changes, and `unmountMasterOnPhone`.
