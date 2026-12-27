@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router';
 
 /** URL path segments with empty segments removed. */
-export function getPathSegments(pathname: string): string[] {
+function getPathSegments(pathname: string): string[] {
     return pathname.split('/').filter(Boolean);
 }
 
@@ -9,7 +9,7 @@ export function getPathSegments(pathname: string): string[] {
  * Number of leading URL segments a route name contributes.
  * Route groups `(tabs)` and a trailing `index` do not add a segment.
  */
-export function getRouteNameDepth(routeName: string | undefined): number {
+function getRouteNameDepth(routeName: string | undefined): number {
     if (!routeName) return 0;
     return routeName
         .split('/')

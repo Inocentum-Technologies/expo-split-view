@@ -138,7 +138,7 @@ These are the mistakes that break the layout; check each one against what you wr
 3. **Navigate from the master list only with `navigate()` from `useSplitView()`.** On tablet it replaces (so history never piles up); on phone it pushes. Calling `router.push` directly from a master list row breaks the tablet behavior.
 4. **Use `<SplitView.Detail>` only when the screen root is a plain `View`.** If the root is a `ScrollView`/`FlatList`/`KeyboardAvoidingView`, call `useDetailScreenBack()` and spread `panHandlers` on that root instead — otherwise the edge-swipe gesture is lost.
 5. **`tabletBreakpoint` belongs on `<SplitView>` only.** It was removed from `Placeholder` and the hooks; they read it from context (and silently default to `768` outside a `<SplitView>` if the code is plain JS).
-6. **Memoize `renderBackIcon` and `isMasterRoute`.** New identities re-apply header options or re-subscribe every render. `onFallback` is exempt.
+6. **Memoize `renderBackIcon`.** A new identity re-applies the header options every render. `onFallback` is exempt.
 
 ## 5. Add optional features
 

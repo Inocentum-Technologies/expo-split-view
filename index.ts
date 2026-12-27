@@ -3,13 +3,9 @@ import { SplitViewDetail } from './src/SplitViewDetail';
 import { SplitViewPlaceholder } from './src/SplitViewPlaceholder';
 
 export * from './src/types';
-export * from './src/SplitView';
-export * from './src/SplitViewPlaceholder';
-export * from './src/SplitViewDetail';
 export * from './src/useSplitView';
 export * from './src/useDetailScreenBack';
 export * from './src/useCustomLeftHeader';
-export * from './src/SplitViewLeftHeaderContext';
 export * from './src/BackIcon';
 // Only the hook is public; the context object and the drag logic stay internal.
 export { useSplitViewResize } from './src/SplitViewResizeContext';

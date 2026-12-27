@@ -394,7 +394,7 @@ By default, widths of `768` points and above use the tablet split layout. Change
 <SplitView masterList={<MasterList />} tabletBreakpoint={900} />
 ```
 
-`<SplitView.Placeholder>`, `useSplitView()`, and `useDetailScreenBack()` (including `backOptions` on `<SplitView.Detail>`) read this value automatically, so every part of your split view switches layouts at the same width. They have no breakpoint option of their own. If you are upgrading, see the [migration guide](/guide/migration).
+`<SplitView.Placeholder>`, `useSplitView()`, and `useDetailScreenBack()` (including `backOptions` on `<SplitView.Detail>`) read this value automatically, so every part of your split view switches layouts at the same width. They have no breakpoint option of their own. If you are upgrading, see [Migrate to v0.0.4+](/guide/migration-0-0-4).
 
 ## Stack Screen Options (`stackScreenOptions`)
 

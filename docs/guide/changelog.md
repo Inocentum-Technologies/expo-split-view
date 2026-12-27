@@ -2,6 +2,30 @@
 
 All notable changes to `expo-split-view`, newest first. Releases are published on [npm](https://www.npmjs.com/package/expo-split-view).
 
+## 0.1.0
+
+Nothing changes on screen in this release.
+
+### 🚀 What's New
+
+#### 🧹 Smaller public API
+- `useDetailScreenBack()` no longer returns `hasIndexInHistory` or `showCustomMobileBack`. Neither gated the back handling; `showCustomBack` already covers phones and tablets.
+- The `masterRouteName` and `isMasterRoute` options of `useDetailScreenBack()` were removed. They only fed `hasIndexInHistory`.
+- The `SplitViewPlaceholder` and `SplitViewDetail` named exports were removed. Use `<SplitView.Placeholder>` and `<SplitView.Detail>`.
+- The `SplitViewLeftHeaderContext` export was removed. Use `useCustomLeftHeader()`.
+- See [Migrate to v0.1.0+](/guide/migration) for the full list and replacements.
+
+#### ↔️ Pane width reporting
+- With `resizable`, the width reported by `useSplitViewResize()` and the `onMasterListResize*` callbacks is now always capped to 60% of the window, including right after the window shrinks. The pane itself was already capped, so nothing moves on screen.
+
+### 🐛 Fixes
+
+#### 🧭 Sidebar back button after regaining focus
+- The sidebar back button and its fallback target now refresh when a screen regains focus, not only when navigation state changes. Previously they could show a stale state until the next navigation.
+
+### 📖 Documentation
+- Updated the [API reference](/api/reference), [Migrate to v0.1.0+](/guide/migration), and the AI agent skill for the removed members.
+
 ## 0.0.6-rc.2
 
 ### 🐛 Fixes
@@ -66,7 +90,7 @@ All notable changes to `expo-split-view`, newest first. Releases are published o
 ## 0.0.4-rc.1
 
 ::: warning Breaking change
-`tabletBreakpoint` is now configured only on `<SplitView>`. See [Upgrading](#upgrading) below or the [migration guide](/guide/migration).
+`tabletBreakpoint` is now configured only on `<SplitView>`. See [Upgrading](#upgrading) below or [Migrate to v0.0.4+](/guide/migration-0-0-4).
 :::
 
 ### ⚠️ Breaking Changes
@@ -135,7 +159,7 @@ Set `leftHeaderHeight` to override. See [Default sidebar header height](/api/ref
 
 ### 📖 Documentation
 
-- New [migration guide](/guide/migration) and this changelog page.
+- New [Migrate to v0.0.4+](/guide/migration-0-0-4) guide and this changelog page.
 - Updated the [API reference](/api/reference), [Getting Started](/guide/getting-started), [Customization](/guide/customization), and [Example](/guide/example) pages with `tabletBreakpoint`, `unmountMasterOnPhone`, `stackScreenOptions` defaults, the new header heights, and `isTabletAtRoot`.
 - Documented that `renderBackIcon` and `isMasterRoute` should be defined outside the component or wrapped in `useCallback`.
 

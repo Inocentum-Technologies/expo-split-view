@@ -1,13 +1,14 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
     Dimensions,
     I18nManager,
     PanResponder,
     type GestureResponderHandlers,
 } from 'react-native';
-import { DOUBLE_TAP_MS, DRAG_SLOP, MAX_MASTER_LIST_RATIO } from './constants';
+import { DOUBLE_TAP_MS, DRAG_SLOP } from './constants';
+import { resolvePaneWidth } from './paneWidth';
 
-export interface UseMasterListResizeOptions {
+interface UseMasterListResizeOptions {
     /** Enables dragging. When false the hook just returns `width` untouched. */
     enabled: boolean;
     /** Current width coming from props (also the initial value). Later changes are adopted. */
@@ -22,16 +23,13 @@ export interface UseMasterListResizeOptions {
     onResizeEnd?: (width: number) => void;
 }
 
-export interface UseMasterListResizeResult {
+interface UseMasterListResizeResult {
     width: number;
     isResizing: boolean;
     setWidth: (width: number) => void;
     reset: () => void;
     panHandlers: GestureResponderHandlers;
 }
-
-const clamp = (value: number, min: number, max: number) =>
-    Math.round(Math.min(Math.max(value, min), Math.max(min, max)));
 
 /**
  * Internal. Owns the master pane width: drag handling, clamping, and the
@@ -51,11 +49,20 @@ export function useMasterListResize(options: UseMasterListResizeOptions): UseMas
         setCurrent(widthProp);
     }
 
-    const resolved = enabled ? clamp(current, minWidth, maxWidth) : widthProp;
+    const resolved = resolvePaneWidth(current, {
+        enabled,
+        widthProp,
+        minWidth,
+        maxWidth,
+        windowWidth: Dimensions.get('window').width,
+    });
 
     // Latest values for the (stable) gesture handlers, which must never see stale props.
+    // Written in a layout effect so a discarded render cannot poison them.
     const latest = useRef({ ...options, width: resolved });
-    latest.current = { ...options, width: resolved };
+    useLayoutEffect(() => {
+        latest.current = { ...options, width: resolved };
+    });
 
     const startWidth = useRef(0);
     const dragging = useRef(false);
@@ -63,9 +70,13 @@ export function useMasterListResize(options: UseMasterListResizeOptions): UseMas
 
     const applyWidth = useCallback((next: number): boolean => {
         const l = latest.current;
-        // Never let the pane eat more than MAX_MASTER_LIST_RATIO of the window.
-        const cap = Math.min(l.maxWidth, Dimensions.get('window').width * MAX_MASTER_LIST_RATIO);
-        const clamped = clamp(next, l.minWidth, cap);
+        const clamped = resolvePaneWidth(next, {
+            enabled: l.enabled,
+            widthProp: l.width,
+            minWidth: l.minWidth,
+            maxWidth: l.maxWidth,
+            windowWidth: Dimensions.get('window').width,
+        });
         if (clamped === l.width) return false;
         l.width = clamped;
         setCurrent(clamped);
@@ -129,11 +140,10 @@ export function useMasterListResize(options: UseMasterListResizeOptions): UseMas
         });
     }, [applyWidth, reset]);
 
-    return {
-        width: resolved,
-        isResizing,
-        setWidth,
-        reset,
-        panHandlers: panResponder.panHandlers,
-    };
+    const { panHandlers } = panResponder;
+
+    return useMemo(
+        () => ({ width: resolved, isResizing, setWidth, reset, panHandlers }),
+        [resolved, isResizing, setWidth, reset, panHandlers]
+    );
 }

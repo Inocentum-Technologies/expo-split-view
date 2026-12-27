@@ -7,14 +7,11 @@ Public surface is `index.ts`. Anything not listed here is internal — do not im
 | Export | Kind | Notes |
 | :--- | :--- | :--- |
 | `SplitView` | component (compound) | Also exposes `SplitView.Placeholder` and `SplitView.Detail`. |
-| `SplitViewPlaceholder` | component | Same as `SplitView.Placeholder`. |
-| `SplitViewDetail` | component | Same as `SplitView.Detail`. |
 | `BackIcon` | component | Platform-adaptive chevron/arrow, RTL-aware, `memo`ized. |
 | `useSplitView()` | hook | `{ isTablet, width, navigate }`. Takes no arguments. |
 | `useDetailScreenBack(options?)` | hook | Header back button + Android back + edge-swipe. |
 | `useCustomLeftHeader()` | hook | `{ canGoBack, goBack }` for master list components. |
 | `useSplitViewResize()` | hook | Read/control the pane width. |
-| `SplitViewLeftHeaderContext` | context | Public, but prefer `useCustomLeftHeader()`. |
 
 Types exported from `src/types.ts`: `SplitViewProps`, `SplitViewPlaceholderProps`, `SplitViewDetailProps`, `SplitViewLeftHeaderValueProps`, `SplitViewResizeHandleState`, `UseDetailScreenBackOptions`, `UseDetailBackResult`, `UseSplitViewResult`, `UseSplitViewResizeResult`, `BackIconProps`.
 
@@ -115,8 +112,7 @@ The result is memoized — safe in dependency arrays.
 
 ```ts
 const {
-  showCustomBack, showCustomMobileBack, handleBack,
-  panHandlers, isTablet, hasIndexInHistory, isTabletAtRoot,
+  showCustomBack, handleBack, panHandlers, isTablet, isTabletAtRoot,
 } = useDetailScreenBack(options);
 ```
 
@@ -127,19 +123,15 @@ const {
 | `backTitle` | `string \| null` | `'Back'` | iOS label; `''`/`null` hides it. |
 | `showHeaderButton` | `boolean` | `true` | Inject/remove the custom header back button. |
 | `tintColor` | `ColorValue` | theme-adaptive | |
-| `masterRouteName` | `string` | `'index'` | Route treated as the master list. |
-| `isMasterRoute` | `(name: string) => boolean` | – | Custom predicate; **memoize**. |
 | `onFallback` | `() => void` | – | Called instead of `router.dismissTo`. Inline is fine (held in a ref). |
 | `disableEdgeSwipeGesture` | `boolean` | `false` | For swipeable tabs or bottom sheets. |
 | `renderBackIcon` | `(p: { color?: ColorValue }) => ReactNode` | platform icon | **Memoize**. |
 
 Result:
 - `showCustomBack` — pane stack has no previous route but the screen has a logical parent (phone **and** tablet).
-- `showCustomMobileBack` — `showCustomBack && !isTablet` (legacy alias).
 - `handleBack()` — pop, else `onFallback()`, else `router.dismissTo(fallback)`.
 - `panHandlers` — attach to the screen root.
 - `isTablet`
-- `hasIndexInHistory` — informational only; no longer gates behavior.
 - `isTabletAtRoot` — tablet with nothing to pop; back is intercepted instead of exiting the app.
 
 Side effects it owns: header options (`headerBackVisible`/`headerLeft`), Android `BackHandler` (only when `showCustomBack || isTabletAtRoot`), and a left-edge `PanResponder` (phone only; starts at `pageX < 45`, commits past 50dp or with velocity).

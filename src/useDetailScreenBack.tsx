@@ -10,13 +10,13 @@ import {
     useLayoutEffect,
     useMemo,
     useRef,
-    useSyncExternalStore,
 } from 'react';
 import { BackHandler, PanResponder } from 'react-native';
 import type { UseDetailScreenBackOptions, UseDetailBackResult } from './types';
 import { HeaderBackButton } from './HeaderBackButton';
 import { useIsTablet } from './SplitViewBreakpointContext';
-import { getParentHref, matchesRouteName } from './navigation';
+import { getParentHref } from './navigation';
+import { resolveStackBack, useNavigatorStackState } from './navigationState';
 
 /**
  * Custom hook to handle back navigation and gestures in master-detail split layouts.
@@ -36,8 +36,6 @@ export function useDetailScreenBack(
         showHeaderButton = true,
         renderBackIcon,
         tintColor,
-        masterRouteName,
-        isMasterRoute: userIsMasterRoute,
         onFallback,
         disableEdgeSwipeGesture = false,
     } = options;
@@ -60,84 +58,32 @@ export function useDetailScreenBack(
     });
 
     // Infer the parent from the resolved pathname (e.g. dropping the active child segment).
-    const defaultFallback = useMemo(
-        () => getParentHref(pathname) ?? ('/' as Href),
-        [pathname]
-    );
+    const { defaultFallback, hasLogicalParent } = useMemo(() => {
+        const parent = getParentHref(pathname);
+        return { defaultFallback: parent ?? ('/' as Href), hasLogicalParent: parent !== null };
+    }, [pathname]);
 
     const targetFallback = fallbackRoute ?? defaultFallback;
-    const hasLogicalParent = getParentHref(pathname) !== null;
-
-    // Helper to determine if a route corresponds to the master list
-    const isIndexRoute = useCallback(
-        (routeName: string) => {
-            if (!routeName) return false;
-            if (userIsMasterRoute) return userIsMasterRoute(routeName);
-            return matchesRouteName(routeName, masterRouteName ?? 'index');
-        },
-        [userIsMasterRoute, masterRouteName]
-    );
-
-    // Check if the master list is currently present in this stack's navigation history
-    const checkHasIndexInHistory = useCallback(() => {
-        const state = navigation.getState();
-        if (!state?.routes) return false;
-        return state.routes.some((route) => isIndexRoute(route.name));
-    }, [navigation, isIndexRoute]);
 
     // Only this navigator's stack matters. `navigation.canGoBack()` would also report
     // parent history, which after a reload with anchors is true while the pane stack is
     // still at its root and the native header shows no back arrow.
-    // Expo Router 58's tree state can omit `type`, so a missing type is treated as a stack.
-    const checkCanGoBack = useCallback(() => {
-        const state = navigation.getState();
-        if (!state?.routes) return false;
-        if (state.type && state.type !== 'stack') return false;
-        return state.index > 0;
-    }, [navigation]);
-
-    // Re-render only when one of the derived booleans actually changes, instead of on every
-    // navigation `state` event and every focus. Snapshots are re-read on each render too,
-    // so width / option changes still pick up the latest values.
-    const subscribeToNavigation = useCallback(
-        (notify: () => void) => {
-            const offState = navigation.addListener('state', notify);
-            const offFocus = navigation.addListener('focus', notify);
-            return () => {
-                offState();
-                offFocus();
-            };
-        },
-        [navigation]
-    );
-
-    const hasIndexInHistory = useSyncExternalStore(
-        subscribeToNavigation,
-        checkHasIndexInHistory,
-        checkHasIndexInHistory
-    );
-    const canGoBack = useSyncExternalStore(
-        subscribeToNavigation,
-        checkCanGoBack,
-        checkCanGoBack
-    );
+    const { canGoBack } = useNavigatorStackState(navigation);
 
     // Intervene whenever this stack has nothing to pop but the screen has a logical
     // parent: reload / direct URL, on phone and tablet alike.
     const showCustomBack = hasLogicalParent && !canGoBack;
-    // Kept for consumers that only want the phone-specific flag.
-    const showCustomMobileBack = showCustomBack && !isTablet;
 
     // On tablet, router.replace() is used to swap detail screens, so the placeholder is no longer
     // in history. When the user presses back at the root of a detail screen, the native stack has
     // nothing to pop and would exit the app. Intercept to return to the placeholder/fallback.
     const isTabletAtRoot = isTablet && !canGoBack;
 
+    // The left-edge swipe is a phone affordance; on tablet the pane is always visible.
+    const showPhoneEdgeSwipe = showCustomBack && !isTablet;
+
     const handleBack = useCallback(() => {
-        const state = navigation.getState();
-        const hasStackHistory =
-            !!state?.routes && (!state.type || state.type === 'stack') && state.index > 0;
-        if (hasStackHistory) {
+        if (resolveStackBack(navigation.getState(), { hasFallback: true }) === 'pop') {
             router.back();
         } else if (onFallbackRef.current) {
             onFallbackRef.current();
@@ -202,7 +148,7 @@ export function useDetailScreenBack(
             PanResponder.create({
                 onStartShouldSetPanResponder: () => false,
                 onMoveShouldSetPanResponder: (evt, gestureState) => {
-                    if (!showCustomMobileBack || disableEdgeSwipeGesture) return false;
+                    if (!showPhoneEdgeSwipe || disableEdgeSwipeGesture) return false;
                     // Only intercept gestures beginning near the left edge (< 45px)
                     const isNearLeftEdge = evt.nativeEvent.pageX < 45;
                     // Must be a rightward drag that is predominantly horizontal
@@ -218,7 +164,7 @@ export function useDetailScreenBack(
                     }
                 },
             }),
-        [showCustomMobileBack, disableEdgeSwipeGesture, handleBack]
+        [showPhoneEdgeSwipe, disableEdgeSwipeGesture, handleBack]
     );
 
     const { panHandlers } = panResponder;
@@ -227,21 +173,11 @@ export function useDetailScreenBack(
     return useMemo(
         () => ({
             showCustomBack,
-            showCustomMobileBack,
             handleBack,
             panHandlers,
             isTablet,
-            hasIndexInHistory,
             isTabletAtRoot,
         }),
-        [
-            showCustomBack,
-            showCustomMobileBack,
-            handleBack,
-            panHandlers,
-            isTablet,
-            hasIndexInHistory,
-            isTabletAtRoot,
-        ]
+        [showCustomBack, handleBack, panHandlers, isTablet, isTabletAtRoot]
     );
 }

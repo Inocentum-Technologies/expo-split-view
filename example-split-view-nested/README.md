@@ -87,7 +87,7 @@ In `src/app/employees/_layout.tsx`:
 <SplitView
   masterList={<EmployeeList />}
   masterListWidth={340}
-  safeAreaEdges={['left', 'right']}
+  safeAreaEdges={[]}
   leftHeader
   leftHeaderTitle="Employees"
 />

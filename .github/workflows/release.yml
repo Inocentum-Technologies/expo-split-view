@@ -33,8 +33,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build lib
-        run: npm run build --if-present
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Resolve npm dist-tag
+        id: disttag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "tag=next" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publish to npm
-        run: npm publish --tag latest
+        run: npm publish --tag ${{ steps.disttag.outputs.tag }}
