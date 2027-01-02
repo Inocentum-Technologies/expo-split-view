@@ -41,5 +41,5 @@ Symptom → cause → fix. Check the first three before anything else: they acco
 - Do not add `patch-package` patches or edit `node_modules/expo-split-view` — everything above is configuration.
 - Do not add `'top'` to `safeAreaEdges` to "fix" a gap; that is the cause.
 - Do not wrap `<SplitView>` in another navigator's screen that also renders a header unless that header is explicitly hidden for the route.
-- Do not report a version-range failure as a bug: `expo`/`expo-router` must be `>=56 <59`, `react-native >=0.85.3 <0.89`, `react >=19.2.3`.
+- Do not report a version-range failure as a bug: `expo`/`expo-router` must be `>=56 <60`, `react-native >=0.85.3 <0.90`, `react >=19.2.3`.
 - Do not copy docs claiming `react 18+`; the package manifest requires `react >=19.2.3`.

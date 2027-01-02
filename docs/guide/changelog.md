@@ -2,6 +2,18 @@
 
 All notable changes to `expo-split-view`, newest first. Releases are published on [npm](https://www.npmjs.com/package/expo-split-view).
 
+## 0.1.1
+
+### 🚀 What's New
+
+#### 📱 Expo SDK 59 support
+- `expo-split-view` now works with Expo SDK 59 (beta).
+- **Peer ranges:** `expo` and `expo-router` `>=56.0.0 <60.0.0`, `react-native` `>=0.85.3 <0.90.0`. SDK 56, 57 and 58 keep working, and there are no API or behavior changes.
+- Verified against `expo` 59.0.7, `expo-router` 59.0.7, `react-native` 0.89.1 and `react` 19.3.0.
+
+### 📖 Documentation
+- Updated the supported version ranges in the bundled AI agent skill.
+
 ## 0.1.0
 
 Nothing changes on screen in this release.

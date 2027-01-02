@@ -27,7 +27,7 @@ npx expo install expo-split-view
 ### Requirements
 
 - `expo` and `expo-router` **56 or newer**
-- `react` **18 or newer**
+- `react` **19.2.3 or newer**
 - `react-native` and `react-native-safe-area-context` (already part of a standard Expo Router project)
 
 ### Expo Config Plugin (Optional)
