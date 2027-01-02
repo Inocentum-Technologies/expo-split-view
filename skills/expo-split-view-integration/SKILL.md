@@ -18,8 +18,8 @@ Check, and stop and report if any fails:
 | Check | Requirement |
 | :--- | :--- |
 | Routing library | **Expo Router only.** Standalone `react-navigation` is not supported. |
-| `expo`, `expo-router` | `>=56.0.0 <59.0.0` |
-| `react-native` | `>=0.85.3 <0.89.0` |
+| `expo`, `expo-router` | `>=56.0.0 <60.0.0` |
+| `react-native` | `>=0.85.3 <0.90.0` |
 | `react` | `>=19.2.3` |
 | `react-native-safe-area-context` | present (comes with expo-router) |
 | Root component tree | must render `<SafeAreaProvider>` somewhere above the app |
@@ -231,4 +231,4 @@ Two triggers that mean the skill is definitely stale:
 - `index.ts` exports something not listed in `references/api.md`.
 - A rule in `SKILL.md` names a prop, default, or constraint that no longer exists in `src/types.ts`.
 
-When in doubt, check the rule you are about to write against the source rather than the docs: `docs/guide/getting-started.md` still claims `react 18+` while `package.json` requires `>=19.2.3`.
+When in doubt, check the rule you are about to write against the source rather than the docs: `package.json` `peerDependencies` and `src/types.ts` are authoritative, and prose in `docs/` has drifted from them before.
